@@ -1,6 +1,6 @@
 package org.cytoscape.ci;
 
-import javax.ws.rs.WebApplicationException;
+import jakarta.ws.rs.WebApplicationException;
 
 import org.cytoscape.ci.model.CIError;
 
