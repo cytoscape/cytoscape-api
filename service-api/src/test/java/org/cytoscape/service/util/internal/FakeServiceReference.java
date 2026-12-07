@@ -55,6 +55,10 @@ public class FakeServiceReference implements ServiceReference {
 	public boolean isAssignableTo(Bundle bundle, String className) {
 		return false;
 	}
+	@Override
+	public Class adapt(java.lang.Class type) {
+		return null;
+	}
 	Object getObject() {
 		return obj;
 	}
