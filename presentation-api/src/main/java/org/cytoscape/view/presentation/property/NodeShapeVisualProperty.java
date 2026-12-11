@@ -61,6 +61,26 @@ public final class NodeShapeVisualProperty extends AbstractVisualProperty<NodeSh
 	public static final NodeShape HEXAGON = new NodeShapeImpl("Hexagon", "HEXAGON");
 	/** Octagonal shape. */
 	public static final NodeShape OCTAGON = new NodeShapeImpl("Octagon", "OCTAGON");
+	/** Triangular shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_TRIANGLE = new NodeShapeImpl("Round Triangle", "ROUND_TRIANGLE");
+	/** Diamond shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_DIAMOND = new NodeShapeImpl("Round Diamond", "ROUND_DIAMOND");
+	/** Pentagonal shape. @since 3.11 */
+	public static final NodeShape PENTAGON = new NodeShapeImpl("Pentagon", "PENTAGON");
+	/** Pentagonal shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_PENTAGON = new NodeShapeImpl("Round Pentagon", "ROUND_PENTAGON");
+	/** Hexagonal shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_HEXAGON = new NodeShapeImpl("Round Hexagon", "ROUND_HEXAGON");
+	/** Heptagonal shape. @since 3.11 */
+	public static final NodeShape HEPTAGON = new NodeShapeImpl("Heptagon", "HEPTAGON");
+	/** Heptagonal shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_HEPTAGON = new NodeShapeImpl("Round Heptagon", "ROUND_HEPTAGON");
+	/** Octagonal shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_OCTAGON = new NodeShapeImpl("Round Octagon", "ROUND_OCTAGON");
+	/** Tag shape: a rectangle with a point on the right side. @since 3.11 */
+	public static final NodeShape TAG = new NodeShapeImpl("Tag", "TAG");
+	/** Tag shape with rounded corners. @since 3.11 */
+	public static final NodeShape ROUND_TAG = new NodeShapeImpl("Round Tag", "ROUND_TAG");
 
 	private static final DiscreteRange<NodeShape> NODE_SHAPE_RANGE;
 
@@ -76,6 +96,16 @@ public final class NodeShapeVisualProperty extends AbstractVisualProperty<NodeSh
 		DEFAULT_SHAPES.put(ELLIPSE.getSerializableString().toUpperCase(), ELLIPSE);
 		DEFAULT_SHAPES.put(HEXAGON.getSerializableString().toUpperCase(), HEXAGON);
 		DEFAULT_SHAPES.put(OCTAGON.getSerializableString().toUpperCase(), OCTAGON);
+		DEFAULT_SHAPES.put(ROUND_TRIANGLE.getSerializableString().toUpperCase(), ROUND_TRIANGLE);
+		DEFAULT_SHAPES.put(ROUND_DIAMOND.getSerializableString().toUpperCase(), ROUND_DIAMOND);
+		DEFAULT_SHAPES.put(PENTAGON.getSerializableString().toUpperCase(), PENTAGON);
+		DEFAULT_SHAPES.put(ROUND_PENTAGON.getSerializableString().toUpperCase(), ROUND_PENTAGON);
+		DEFAULT_SHAPES.put(ROUND_HEXAGON.getSerializableString().toUpperCase(), ROUND_HEXAGON);
+		DEFAULT_SHAPES.put(HEPTAGON.getSerializableString().toUpperCase(), HEPTAGON);
+		DEFAULT_SHAPES.put(ROUND_HEPTAGON.getSerializableString().toUpperCase(), ROUND_HEPTAGON);
+		DEFAULT_SHAPES.put(ROUND_OCTAGON.getSerializableString().toUpperCase(), ROUND_OCTAGON);
+		DEFAULT_SHAPES.put(TAG.getSerializableString().toUpperCase(), TAG);
+		DEFAULT_SHAPES.put(ROUND_TAG.getSerializableString().toUpperCase(), ROUND_TAG);
 		// Keys of older versions of Cytoscape:
 		DEFAULT_SHAPES.put("RECT", RECTANGLE);
 		DEFAULT_SHAPES.put("ROUNDRECT", ROUND_RECTANGLE);
@@ -86,6 +116,17 @@ public final class NodeShapeVisualProperty extends AbstractVisualProperty<NodeSh
 		DEFAULT_SHAPES.put("VER_ELLIPSIS", ELLIPSE);
 		DEFAULT_SHAPES.put("HOR_ELLIPSIS", ELLIPSE);
 		DEFAULT_SHAPES.put("RHOMBUS", PARALLELOGRAM);
+		// Cytoscape.js names that differ from the keys above (case is ignored):
+		DEFAULT_SHAPES.put("ROUND-RECTANGLE", ROUND_RECTANGLE);
+		DEFAULT_SHAPES.put("ROUNDRECTANGLE", ROUND_RECTANGLE);
+		DEFAULT_SHAPES.put("ROUND-TRIANGLE", ROUND_TRIANGLE);
+		DEFAULT_SHAPES.put("ROUND-DIAMOND", ROUND_DIAMOND);
+		DEFAULT_SHAPES.put("ROUND-PENTAGON", ROUND_PENTAGON);
+		DEFAULT_SHAPES.put("ROUND-HEXAGON", ROUND_HEXAGON);
+		DEFAULT_SHAPES.put("ROUND-HEPTAGON", ROUND_HEPTAGON);
+		DEFAULT_SHAPES.put("ROUND-OCTAGON", ROUND_OCTAGON);
+		DEFAULT_SHAPES.put("ROUND-TAG", ROUND_TAG);
+		DEFAULT_SHAPES.put("RHOMBOID", PARALLELOGRAM);
 
 		NODE_SHAPE_RANGE = new DiscreteRange<>(NodeShape.class, new HashSet<>(DEFAULT_SHAPES.values()));
 	}
