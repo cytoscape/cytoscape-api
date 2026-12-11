@@ -92,6 +92,15 @@ public final class ArrowShapeVisualProperty extends AbstractVisualProperty<Arrow
 	/** Even shorter diamond shaped arrow */
 	public static final ArrowShape DIAMOND_SHORT_2 = new ArrowShapeImpl("Diamond Short 2", "DIAMOND_SHORT_2");
 
+	/** MIM cleavage: a zigzag at the end of the edge. @since 3.11 */
+	public static final ArrowShape MIM_CLEAVAGE = new ArrowShapeImpl("MIM Cleavage", "MIM_CLEAVAGE");
+	/** MIM branching: a short stub that bends off to the left of the edge. @since 3.11 */
+	public static final ArrowShape MIM_BRANCHING_LEFT = new ArrowShapeImpl("MIM Branching Left", "MIM_BRANCHING_LEFT");
+	/** MIM branching: a short stub that bends off to the right of the edge. @since 3.11 */
+	public static final ArrowShape MIM_BRANCHING_RIGHT = new ArrowShapeImpl("MIM Branching Right", "MIM_BRANCHING_RIGHT");
+	/** MIM transcription-translation: a bent line ending in an open arrowhead. @since 3.11 */
+	public static final ArrowShape MIM_TRANSCRIPTION_TRANSLATION = new ArrowShapeImpl("MIM Transcription-Translation", "MIM_TRANSCRIPTION_TRANSLATION");
+
 	
 	private static final DiscreteRange<ArrowShape> ARROW_SHAPE_RANGE;
 	private static final Map<String, ArrowShape> DEFAULT_SHAPES;
@@ -101,6 +110,12 @@ public final class ArrowShapeVisualProperty extends AbstractVisualProperty<Arrow
 		putShapes(NONE, DIAMOND ,OPEN_DIAMOND, DELTA,OPEN_DELTA,CROSS_DELTA,CROSS_OPEN_DELTA);
 		putShapes(ARROW, T, CIRCLE, OPEN_CIRCLE, HALF_CIRCLE, OPEN_HALF_CIRCLE, SQUARE, OPEN_SQUARE);
 		putShapes(HALF_TOP, HALF_BOTTOM, DELTA_SHORT_1, DELTA_SHORT_2, ARROW_SHORT, DIAMOND_SHORT_1, DIAMOND_SHORT_2);
+		putShapes(MIM_CLEAVAGE, MIM_BRANCHING_LEFT, MIM_BRANCHING_RIGHT, MIM_TRANSCRIPTION_TRANSLATION);
+		// GPML names, as used by PathVisio and WikiPathways
+		DEFAULT_SHAPES.put("MIM-CLEAVAGE", MIM_CLEAVAGE);
+		DEFAULT_SHAPES.put("MIM-BRANCHING-LEFT", MIM_BRANCHING_LEFT);
+		DEFAULT_SHAPES.put("MIM-BRANCHING-RIGHT", MIM_BRANCHING_RIGHT);
+		DEFAULT_SHAPES.put("MIM-TRANSCRIPTION-TRANSLATION", MIM_TRANSCRIPTION_TRANSLATION);
 		ARROW_SHAPE_RANGE = new DiscreteRange<ArrowShape>(ArrowShape.class, new HashSet<ArrowShape>(DEFAULT_SHAPES.values()));
 	}
 
