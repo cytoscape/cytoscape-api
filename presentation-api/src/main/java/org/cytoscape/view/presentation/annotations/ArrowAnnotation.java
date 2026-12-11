@@ -38,6 +38,11 @@ import org.cytoscape.view.model.View;
  * another annotation, a {@link CyNode} or a point on the canvas.  The end of the
  * arrow will move with its source annotation or its target (unless it's target is a
  * point).
+ * <p>
+ * Since 3.11, the source can also be a point on the canvas (see
+ * {@link #setSourcePoint(Point2D)}). An arrow from a point to a point is a free
+ * line: it moves, resizes and rotates on its own, and with no arrowheads it is
+ * a plain line.
  *
  * @CyAPI.Api.Interface
  * @CyAPI.InModule presentation-api
@@ -60,7 +65,8 @@ public interface ArrowAnnotation extends Annotation {
 	/**
  	 * Return the source {@link Annotation} for this arrow.
  	 *
- 	 * @return the source {@link Annotation}
+ 	 * @return the source {@link Annotation}, or null if the arrow starts at a point
+ 	 * (see {@link #getSourcePoint()})
  	 */
 	public Annotation getSource();
 
@@ -70,6 +76,30 @@ public interface ArrowAnnotation extends Annotation {
  	 * @param source the {@link Annotation} for the arrow source
  	 */
 	public void setSource(Annotation source);
+
+	/**
+	 * Return the point this arrow starts at, if it starts at a point on the canvas
+	 * rather than at an annotation.
+	 *
+	 * @return the source point in node coordinates, or null if the arrow starts at
+	 * an annotation
+	 * @since 3.11
+	 */
+	public default Point2D getSourcePoint() {
+		return null;
+	}
+
+	/**
+	 * Start this arrow at a point on the canvas rather than at an annotation.
+	 * This replaces any source annotation. With a target point as well, the
+	 * arrow is a free line.
+	 *
+	 * @param source the source point in node coordinates
+	 * @since 3.11
+	 */
+	public default void setSourcePoint(Point2D source) {
+		throw new UnsupportedOperationException("This arrow annotation can only start at an annotation");
+	}
 
 	/**
  	 * Return the target object for this arrow.
