@@ -148,16 +148,23 @@ public abstract class AbstractLayoutTask extends AbstractTask {
 		if (undo != null)
 			undo.postEdit(new LayoutEdit(displayName, networkView));
 
-		LayoutPoint centroid = null;
-		if (recenter)
-			centroid = computeCentroid();
+		final LayoutPoint oldCentroid = computeCentroid();
+		final LayoutPoint centroid = recenter ? oldCentroid : null;
+
+		// Layouts may start from the current positions, so they can't be allowed to see invalid ones
+		repairInvalidPositions(oldCentroid);
 
 		// this is overridden by children and does the actual layout
 		doLayout(taskMonitor);
 
 		if (centroid != null) {
 			LayoutPoint newCentroid = computeCentroid();
-			translateNodes(new LayoutPoint(centroid.getX() - newCentroid.getX(), centroid.getY() - newCentroid.getY()));
+			if (newCentroid != null) {
+				double dx = centroid.getX() - newCentroid.getX();
+				double dy = centroid.getY() - newCentroid.getY();
+				if (Double.isFinite(dx) && Double.isFinite(dy))
+					translateNodes(new LayoutPoint(dx, dy));
+			}
 		}
 
 		// update the __layoutAlgorithm attribute
@@ -179,6 +186,27 @@ public abstract class AbstractLayoutTask extends AbstractTask {
 		logger.debug("Layout finished in " + (System.currentTimeMillis() - start) + " msec.");
 	}
 
+	/**
+	 * Replaces any coordinates that are NaN or infinite. This includes the nodes that aren't being laid out
+	 * (e.g. hidden or unselected ones), because their positions can also affect the result.
+	 * 
+	 * @param centroid
+	 *            Where to put the nodes, or null to use the origin.
+	 */
+	private void repairInvalidPositions(LayoutPoint centroid) {
+		final double x = centroid == null ? 0 : centroid.getX();
+		final double y = centroid == null ? 0 : centroid.getY();
+
+		for (View<CyNode> view : networkView.getNodeViews()) {
+			if (!Double.isFinite(view.getVisualProperty(BasicVisualLexicon.NODE_X_LOCATION)))
+				view.setVisualProperty(BasicVisualLexicon.NODE_X_LOCATION, x);
+			if (!Double.isFinite(view.getVisualProperty(BasicVisualLexicon.NODE_Y_LOCATION)))
+				view.setVisualProperty(BasicVisualLexicon.NODE_Y_LOCATION, y);
+			if (!Double.isFinite(view.getVisualProperty(BasicVisualLexicon.NODE_Z_LOCATION)))
+				view.setVisualProperty(BasicVisualLexicon.NODE_Z_LOCATION, 0.0);
+		}
+	}
+
 	private void translateNodes(LayoutPoint translation) {
 		Collection<View<CyNode>> views;
 		if (nodesToLayOut.size() == 0) {
@@ -197,6 +225,9 @@ public abstract class AbstractLayoutTask extends AbstractTask {
 		}
 	}
 
+	/**
+	 * Returns the 2D centroid of the nodes that have valid (finite) positions, or null if there isn't one.
+	 */
 	// MKTODO I may need a 3D version of this method so that it doesn't touch the Z coord.
 	private LayoutPoint computeCentroid() {
 		Collection<View<CyNode>> views;
@@ -206,18 +237,22 @@ public abstract class AbstractLayoutTask extends AbstractTask {
 			views = nodesToLayOut;
 		}
 
-		double x = 0, y = 0, z = 0;
+		double x = 0, y = 0;
 		double total = 0;
 		for (View<CyNode> view : views) {
-			x += view.getVisualProperty(BasicVisualLexicon.NODE_X_LOCATION);
-			y += view.getVisualProperty(BasicVisualLexicon.NODE_Y_LOCATION);
-			z += view.getVisualProperty(BasicVisualLexicon.NODE_Z_LOCATION);
-			total++;
+			double nodeX = view.getVisualProperty(BasicVisualLexicon.NODE_X_LOCATION);
+			double nodeY = view.getVisualProperty(BasicVisualLexicon.NODE_Y_LOCATION);
+			if (Double.isFinite(nodeX) && Double.isFinite(nodeY)) {
+				x += nodeX;
+				y += nodeY;
+				total++;
+			}
 		}
-		if (total == 0) {
+		// The sums can overflow even if all of the positions are finite
+		if (total == 0 || !Double.isFinite(x) || !Double.isFinite(y)) {
 			return null;
 		}
-		return new LayoutPoint(x / total, y / total, z / total);
+		return new LayoutPoint(x / total, y / total);
 	}
 
 	/**
