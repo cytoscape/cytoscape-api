@@ -25,6 +25,16 @@ package org.cytoscape.equations;
  */
 
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.cytoscape.model.CyColumn;
+import org.cytoscape.model.CyRow;
+import org.cytoscape.model.CyTable;
 import org.junit.Test;
 
 
@@ -59,5 +69,50 @@ public class EquationUtilTest {
 	@Test(expected=IllegalArgumentException.class)
 	public void testDoubleToLongWithInvalidArgument() {
 		EquationUtil.doubleToLong(Double.MAX_VALUE);
+	}
+	
+	private static Equation equation(String text, Class<?> type) {
+		return new Equation(text, Set.of(), Map.of(), new Object[0], new int[0], type);
+	}
+	
+	private static CyRow tableWithEquation(Class<?> columnType, Equation saved) {
+		var column = mock(CyColumn.class);
+		when(column.getName()).thenReturn("value");
+		doReturn(columnType).when(column).getType();
+		var row = mock(CyRow.class);
+		when(row.getRaw("value")).thenReturn(saved);
+		var table = mock(CyTable.class);
+		when(table.getColumns()).thenReturn(List.of(column));
+		when(table.getAllRows()).thenReturn(List.of(row));
+		
+		var compiler = mock(EquationCompiler.class);
+		var compiled = equation(saved.toString(), String.class);
+		var errorFunction = equation("=ERROR(\"Equation result type is String, column type is Integer.\")", String.class);
+		var errorEquation = equation(saved.toString(), Long.class);
+		when(compiler.compile(eq(saved.toString()), any())).thenReturn(true);
+		// Like the real compiler, getErrorEquation() leaves its own =ERROR() equation as the last one compiled
+		when(compiler.getEquation()).thenReturn(compiled);
+		when(compiler.getErrorEquation(eq(saved.toString()), any(), anyString())).thenAnswer(inv -> {
+			when(compiler.getEquation()).thenReturn(errorFunction);
+			return errorEquation;
+		});
+		
+		EquationUtil.refreshEquations(table, compiler);
+		return row;
+	}
+	
+	@Test
+	public void testRefreshEquationsKeepsErrorEquationOfColumnType() { // CYTOSCAPE-13114
+		var saved = equation("=\"1.234\"", Long.class);
+		var row = tableWithEquation(Integer.class, saved);
+		verify(row).set(eq("value"), argThat(v -> v instanceof Equation e && e.getType() == Long.class 
+				&& e.toString().equals(saved.toString())));
+	}
+	
+	@Test
+	public void testRefreshEquationsSetsCompatibleEquation() {
+		var saved = equation("=\"abc\"", String.class);
+		var row = tableWithEquation(String.class, saved);
+		verify(row).set(eq("value"), argThat(v -> v instanceof Equation e && e.getType() == String.class));
 	}
 }

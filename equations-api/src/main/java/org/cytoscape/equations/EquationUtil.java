@@ -151,7 +151,9 @@ public final class EquationUtil {
 									+ getUnqualifiedName(columnType) + ".";
 							equation = compiler.getErrorEquation(equation.toString(), expectedType, errorMsg);
 						}
-						row.set(name, compiler.getEquation());
+						// Not compiler.getEquation(): getErrorEquation() compiles the =ERROR() equation that it is made from,
+						// which has the wrong type for the column (CYTOSCAPE-13114)
+						row.set(name, equation);
 					}
 				} catch (Exception e) {
 					logger.error("Unexpected error while restoring equation: " + equation.toString(), e);
